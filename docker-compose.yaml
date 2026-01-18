@@ -1,0 +1,28 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXT_PUBLIC_SYNC_URL=${NEXT_PUBLIC_SYNC_URL}
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    environment:
+      - NODE_ENV=production
+      - BACKEND_DATABASE_PATH=/app/data/documents.sqlite
+      - BACKEND_COMPILE_TIMEOUT_MS=30000
+      - BACKEND_MAX_DOCUMENT_SIZE=1048576
+      - BACKEND_API_VERSION=v1
+    volumes:
+      - resogen_data:/app/data
+
+volumes:
+  resogen_data:

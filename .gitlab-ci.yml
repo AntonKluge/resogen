@@ -1,0 +1,61 @@
+image: node:lts
+
+stages:
+  - lint
+  - build
+  - test
+
+variables:
+  YARN_CACHE_FOLDER: $CI_PROJECT_DIR/.yarn-cache
+  YARN_ENABLE_GLOBAL_CACHE: 'false'
+  YARN_HTTP_TIMEOUT: '300000'
+  YARN_NETWORK_CONCURRENCY: '2'
+  COREPACK_ENABLE_AUTO_PIN: '0'
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+  NODE_OPTIONS: '--max-old-space-size=1024'
+
+.yarn-install: &yarn-install
+  before_script:
+    - corepack enable
+    - yarn install --inline-builds
+
+cache: &global-cache
+  key:
+    files:
+      - yarn.lock
+    prefix: yarn
+  paths:
+    - .yarn-cache/
+    - node_modules/
+    - apps/frontend/node_modules/
+    - apps/backend/node_modules/
+    - apps/worker/node_modules/
+    - packages/shared/node_modules/
+  policy: pull-push
+
+lint:
+  stage: lint
+  <<: *yarn-install
+  script:
+    - yarn lint
+    - yarn lint:format --check
+  cache:
+    <<: *global-cache
+
+build:
+  stage: build
+  <<: *yarn-install
+  script:
+    - yarn workspace @resogen/shared build
+    - yarn build:all
+  cache:
+    <<: *global-cache
+
+test:
+  stage: test
+  <<: *yarn-install
+  script:
+    - yarn workspace @resogen/shared build
+    - yarn test
+  cache:
+    <<: *global-cache

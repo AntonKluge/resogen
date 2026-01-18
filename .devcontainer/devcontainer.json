@@ -1,0 +1,15 @@
+{
+  "name": "resogen-dev-container",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:dev-22-bookworm",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "eamodio.gitlens"
+      ]
+    }
+  },
+  // "postCreateCommand": "npm install",
+  "forwardPorts": [3000, 2999]
+}
